@@ -3552,6 +3552,33 @@ body{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
 .purchase-announcement{pointer-events:none!important;backdrop-filter:none}
 .purchase-announcement:not(.show){visibility:hidden}
 </style>
+<style id="v5">
+#aecAccountGate{backdrop-filter:blur(8px)}
+.lobby-card h1,.lobby-card h2{background:linear-gradient(90deg,#fff0b8,#d9a72e);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-align:center}
+.lobby-player{border-radius:16px!important;background:linear-gradient(160deg,#2a2110,#100d07)!important}
+.aec-modal>div{border-radius:22px!important;box-shadow:0 24px 70px #000c}
+.aec-modal h3{color:#f4cc62;border-top:1px solid #4a3a16;padding-top:14px;margin:16px 0 8px}
+.aec-modal input,.aec-modal select,.aec-modal textarea{box-sizing:border-box;width:100%;min-height:44px;margin:4px 0;padding:10px;border-radius:10px;border:1px solid #6e521b;background:#080705;color:#fff;font-size:16px}
+.aec-modal .btn{margin:4px 4px 4px 0}
+body.guest #aecAccountGate,body.guest #aecDevButton{display:none!important}
+</style>
+<script id="v5-guest">
+(function(){
+ let guest=false;const $=i=>document.getElementById(i),say=m=>(window.aecToast||alert)(m);
+ function login(){location.reload()}
+ window.aecGuestLogin=login;
+ const form=$('aecAuthForm');
+ if(form){const b=document.createElement('button');b.type='button';b.className='btn';b.style.cssText='width:100%;margin-top:8px';b.textContent='🎲 Main sebagai Tamu';
+  b.onclick=()=>{guest=true;document.body.classList.add('guest')};form.appendChild(b)}
+ const wrap=(name,fn)=>{const old=window[name];window[name]=function(...a){return guest?fn():old&&old.apply(this,a)}};
+ wrap('aecProfile',()=>window.aecShow('Profil Tamu','<p>Kamu bermain sebagai tamu. Bisa melawan bot, tetapi progres akun tidak disimpan di cloud.</p><button class="btn primary" onclick="aecGuestLogin()">Masuk / Daftar akun</button>'));
+ for(const n of ['aecFriends','aecMessages','mpOnlineMenu','mpCreate'])wrap(n,()=>say('Fitur ini perlu akun. Buka Profil lalu pilih Masuk / Daftar.'));
+ /* uang kiriman developer */
+ window.aecClaimMoney=async function(){if(window.__mpMode==='online')return say('Klaim di mode bot.');const r=await window.aecSupabase.rpc('claim_money');if(r.error)return say('Gagal: '+r.error.message);const n=Number(r.data||0);if(!n)return say('Tidak ada uang kiriman.');
+  state.bronze=(Number(state.bronze)||0)+n;render();say('+'+n.toLocaleString('id-ID')+' Perunggu masuk ke game.')};
+ const prof=window.aecProfile;window.aecProfile=function(){const out=prof&&prof.apply(this,arguments);if(!guest)setTimeout(()=>{const m=$('aecModalBody');if(m&&!$('v5Money'))m.insertAdjacentHTML('beforeend','<button id="v5Money" class="btn" onclick="aecClaimMoney()">💰 Klaim uang kiriman</button>')},100);return out};
+})();
+</script>
 </body>
 </html>
 <script id="aec-final-profile-redeem-fix">
