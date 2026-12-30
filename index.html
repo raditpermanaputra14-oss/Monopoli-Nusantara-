@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 
 <html lang="id">
-<head>
+<head><script>/* cegah loop MutationObserver membekukan layar */
+(function(){const N=window.MutationObserver;window.MutationObserver=class extends N{constructor(cb){let t=0;super((r,o)=>{if(!t)t=setTimeout(()=>{t=0;cb(r,o)},300)})}}})();</script>
+
 <meta content="yr7rzstCRyLf5ISBCIcmzgRkfKxDbZGqzjuvyF1GgQM" name="google-site-verification"/>
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1.0" name="viewport"/>
