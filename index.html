@@ -3579,6 +3579,23 @@ body.guest #aecAccountGate,body.guest #aecDevButton{display:none!important}
  const prof=window.aecProfile;window.aecProfile=function(){const out=prof&&prof.apply(this,arguments);if(!guest)setTimeout(()=>{const m=$('aecModalBody');if(m&&!$('v5Money'))m.insertAdjacentHTML('beforeend','<button id="v5Money" class="btn" onclick="aecClaimMoney()">💰 Klaim uang kiriman</button>')},100);return out};
 })();
 </script>
+<script id="v6-inbox">
+(function(){
+ const old=window.aecMessages;
+ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+ window.aecMessages=async function(){
+  const db=window.aecSupabase,u=db&&!document.body.classList.contains('guest')&&(await db.auth.getSession()).data?.session?.user;
+  if(!u)return document.body.classList.contains('guest')?window.aecToast('Pesan perlu akun.'):old&&old();
+  const r=await db.from('inbox_messages').select('*').eq('recipient_id',u.id).order('created_at',{ascending:false}).limit(100);
+  if(r.error)return window.aecToast('Gagal memuat pesan: '+r.error.message);
+  const items=r.data.filter(m=>m.kind!=='room_invite'||Date.now()-Date.parse(m.created_at)<60000);
+  window.aecShow('Pesan & undangan',items.map(m=>`<div class="card-item"><p>${esc(m.body)}</p>`+
+   (Number(m.gems)>0?(m.claimed_at?'<p>✅ Sudah diklaim</p>':`<button class="btn primary" onclick="aecClaimCloudGift('${esc(m.id)}')">Klaim ${Number(m.gems)} gems</button>`):'')+
+   (m.room_code?`<button class="btn primary" onclick="aecJoinInvite('${esc(m.room_code)}')">Gabung room ${esc(m.room_code)}</button>`:'')+
+   `<small>${new Date(m.created_at).toLocaleString('id-ID')}</small></div>`).join('')||'<p>Tidak ada pesan.</p>');
+ };
+})();
+</script>
 </body>
 </html>
 <script id="aec-final-profile-redeem-fix">
